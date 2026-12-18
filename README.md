@@ -32,7 +32,7 @@ A comprehensive Employee Management Dashboard with Clerk authentication, Google 
 
 ### Analytics & Reporting
 - **Real-time Performance Dashboards**
-- **ML-powered Predictions**
+- **Local Ollama-powered employee performance analysis and coaching recommendations**
 - **Employee Feedback System**
 - **Comprehensive Reporting**
 - **Interactive Charts and Visualizations**
@@ -53,12 +53,13 @@ A comprehensive Employee Management Dashboard with Clerk authentication, Google 
 
 ### 2. Environment Configuration
 
-The environment variables are already configured in `.env`:
+Copy `.env.example` to `.env` and add your Clerk publishable key:
 
 ```env
-VITE_CLERK_PUBLISHABLE_KEY=pk_test_cmlnaHQtc2F3Zmx5LTQ4LmNsZXJrLmFjY291bnRzLmRldiQ
-CLERK_SECRET_KEY=sk_test_EC•••••y5W
+VITE_CLERK_PUBLISHABLE_KEY=pk_test_your_key_from_clerk
 ```
+
+Without a Clerk key, the app opens in local demo mode so you can use the dashboard without authentication. Demo mode is for local development only and must not be used to protect a deployed app.
 
 ### 3. Google OAuth Setup in Clerk
 
@@ -77,6 +78,17 @@ Update the UPI merchant details in the environment:
 VITE_UPI_MERCHANT_ID=your-upi-id@bank
 VITE_UPI_MERCHANT_NAME=Employee Dashboard
 ```
+
+### 5. Local Ollama Performance Analysis
+
+1. Install and start [Ollama](https://ollama.com/download).
+2. Download a chat model, for example: `ollama pull llama3.2:1b` (a lighter option for CPU-only machines).
+3. Copy `.env.example` to `.env`. The development server proxies `/ollama` to local Ollama; set `VITE_OLLAMA_BASE_URL` to a full URL only when using a remote Ollama server. `VITE_OLLAMA_MODEL` can optionally select a preferred installed model.
+4. Start the dashboard with `npm run dev`, open **Predictions**, select an installed model, and choose **Analyze performance**.
+
+The analysis uses saved employee performance scores, department, role, status, and join-date tenure. Employee names, emails, phone numbers, and database IDs are not sent to Ollama; records use temporary references for matching recommendations in the browser. Summary statistics and evidence are computed from the employee records, and model-generated recommendations are labeled separately from local neutral suggestions. Treat the results as development guidance only, not a basis for employment decisions.
+
+For a remote Ollama server, configure that server's browser origins as required. Keep Ollama on a trusted network. The local development proxy avoids browser CORS issues; when using a remote URL, the browser calls that configured endpoint directly.
 
 ## 🔒 Security Features
 

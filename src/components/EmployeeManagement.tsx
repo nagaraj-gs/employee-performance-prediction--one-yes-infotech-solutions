@@ -1,60 +1,13 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Edit, Trash2, Search, Filter, User, Mail, Phone, Calendar, MessageSquare, FileText, Users } from 'lucide-react';
-import { useUser } from '@clerk/clerk-react';
 import { Chart } from './Chart';
 import { EmployeeFeedback } from './EmployeeFeedback';
 import { EmployeeReports } from './EmployeeReports';
 import { useTheme } from '../contexts/ThemeContext';
+import { useEmployees } from '../hooks/useEmployees';
+import { Employee } from '../types/employee';
 import toast from 'react-hot-toast';
-
-interface Employee {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  department: string;
-  position: string;
-  joinDate: string;
-  performance: number;
-  status: 'active' | 'inactive';
-}
-
-const initialEmployees: Employee[] = [
-  {
-    id: 1,
-    name: 'John Smith',
-    email: 'john.smith@company.com',
-    phone: '+1 (555) 123-4567',
-    department: 'Engineering',
-    position: 'Senior Developer',
-    joinDate: '2022-01-15',
-    performance: 95,
-    status: 'active'
-  },
-  {
-    id: 2,
-    name: 'Sarah Johnson',
-    email: 'sarah.johnson@company.com',
-    phone: '+1 (555) 234-5678',
-    department: 'Data Science',
-    position: 'ML Engineer',
-    joinDate: '2021-08-20',
-    performance: 92,
-    status: 'active'
-  },
-  {
-    id: 3,
-    name: 'Mike Chen',
-    email: 'mike.chen@company.com',
-    phone: '+1 (555) 345-6789',
-    department: 'Product',
-    position: 'Product Manager',
-    joinDate: '2023-03-10',
-    performance: 88,
-    status: 'active'
-  }
-];
 
 const departmentData = [
   { name: 'Engineering', value: 45 },
@@ -66,9 +19,8 @@ const departmentData = [
 
 export const EmployeeManagement: React.FC = () => {
   const { isDarkMode } = useTheme();
-  const { user } = useUser();
+  const { employees, addEmployee, updateEmployee, deleteEmployee } = useEmployees();
   const [activeSubTab, setActiveSubTab] = useState<'management' | 'feedback' | 'reports'>('management');
-  const [employees, setEmployees] = useState<Employee[]>(initialEmployees);
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -89,7 +41,7 @@ export const EmployeeManagement: React.FC = () => {
     { id: 'management', label: 'Employee Management', icon: Users },
     { id: 'feedback', label: 'Feedback', icon: MessageSquare },
     { id: 'reports', label: 'Reports', icon: FileText }
-  ];
+  ] as const;
 
   const resetForm = () => {
     setFormData({
@@ -110,11 +62,7 @@ export const EmployeeManagement: React.FC = () => {
       return;
     }
     
-    const newEmployee: Employee = {
-      id: Date.now(),
-      ...formData
-    };
-    setEmployees([...employees, newEmployee]);
+    addEmployee(formData);
     setShowAddForm(false);
     resetForm();
     toast.success('Employee added successfully!');
@@ -128,9 +76,7 @@ export const EmployeeManagement: React.FC = () => {
 
   const handleUpdateEmployee = () => {
     if (editingEmployee) {
-      setEmployees(employees.map(emp => 
-        emp.id === editingEmployee.id ? { ...editingEmployee, ...formData } : emp
-      ));
+      updateEmployee(editingEmployee.id, formData);
       setEditingEmployee(null);
       setShowAddForm(false);
       resetForm();
@@ -140,7 +86,7 @@ export const EmployeeManagement: React.FC = () => {
 
   const handleDeleteEmployee = (id: number) => {
     if (window.confirm('Are you sure you want to delete this employee?')) {
-      setEmployees(employees.filter(emp => emp.id !== id));
+      deleteEmployee(id);
       toast.success('Employee deleted successfully!');
     }
   };
@@ -172,7 +118,7 @@ export const EmployeeManagement: React.FC = () => {
                 key={tab.id}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => setActiveSubTab(tab.id as any)}
+                onClick={() => setActiveSubTab(tab.id)}
                 className={`flex items-center space-x-2 px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
                   activeSubTab === tab.id
                     ? 'bg-blue-500 text-white shadow-lg'

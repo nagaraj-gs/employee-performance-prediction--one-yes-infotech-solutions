@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Chart } from './Chart';
 import { motion } from 'framer-motion';
-import { Play, BarChart3, TrendingUp, Brain, PieChart, Activity, Target } from 'lucide-react';
+import { BarChart3, TrendingUp, Brain, PieChart, Activity, Target } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
+import { EmployeePerformanceInsights } from './EmployeePerformanceInsights';
 
 const predictionData = [
   { month: 'Jul', predicted: 105, actual: 98, confidence: 92 },
@@ -45,13 +46,7 @@ const realtimeMetrics = [
 
 export const EnhancedPredictions: React.FC = () => {
   const { isDarkMode } = useTheme();
-  const [isRunning, setIsRunning] = useState(false);
   const [selectedMetric, setSelectedMetric] = useState('cpu');
-
-  const runPrediction = () => {
-    setIsRunning(true);
-    setTimeout(() => setIsRunning(false), 3000);
-  };
 
   const themeClasses = {
     background: isDarkMode ? 'bg-slate-800/50 backdrop-blur-sm border-slate-700' : 'bg-white border-gray-200 shadow-sm',
@@ -64,29 +59,14 @@ export const EnhancedPredictions: React.FC = () => {
     <div className="space-y-6">
       {/* Prediction Engine Header */}
       <div className={`${themeClasses.background} border rounded-xl p-6`}>
-        <div className="flex items-center justify-between mb-6">
+        <div className="mb-6">
           <div>
             <h2 className={`text-2xl font-bold ${themeClasses.text} flex items-center space-x-2`}>
               <Brain className="text-blue-500" size={28} />
-              <span>Advanced ML Prediction Engine</span>
+              <span>Employee Performance Analytics</span>
             </h2>
-            <p className={themeClasses.textSecondary}>Real-time analytics with interactive dashboards</p>
+            <p className={themeClasses.textSecondary}>Performance insights and workforce analytics</p>
           </div>
-          
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={runPrediction}
-            disabled={isRunning}
-            className={`flex items-center space-x-2 px-6 py-3 rounded-lg font-semibold transition-all duration-300 ${
-              isRunning 
-                ? `${isDarkMode ? 'bg-gray-600 text-gray-300' : 'bg-gray-400 text-gray-600'} cursor-not-allowed` 
-                : 'bg-gradient-to-r from-blue-500 to-purple-600 text-white hover:from-blue-600 hover:to-purple-700'
-            }`}
-          >
-            <Brain size={20} />
-            <span>{isRunning ? 'Running...' : 'Run Prediction'}</span>
-          </motion.button>
         </div>
 
         {/* Quick Metrics */}
@@ -125,6 +105,8 @@ export const EnhancedPredictions: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <EmployeePerformanceInsights />
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useUser, useClerk, SignedIn, SignedOut } from '@clerk/clerk-react';
 import { ClerkLoginPage } from './components/ClerkLoginPage';
+import { LocalDemoLogin } from './components/LocalDemoLogin';
 import { Navigation } from './components/Navigation';
 import { EmployeeManagement } from './components/EmployeeManagement';
 import { EnhancedPredictions } from './components/EnhancedPredictions';
@@ -10,13 +10,13 @@ import { EnhancedPaymentIntegration } from './components/EnhancedPaymentIntegrat
 import { NotificationCenter } from './components/NotificationCenter';
 import { ChatWidget } from './components/ChatWidget';
 import { useTheme } from './contexts/ThemeContext';
+import { useDashboardAuth } from './contexts/AuthContext';
 import { Brain, Sparkles, User, LogOut, Crown } from 'lucide-react';
 
 function App() {
   const { isDarkMode } = useTheme();
   const [activeTab, setActiveTab] = useState('employees');
-  const { user, isLoaded } = useUser();
-  const { signOut } = useClerk();
+  const { user, isLoaded, isSignedIn, isDemoMode, signIn, signOut } = useDashboardAuth();
 
   const themeClasses = {
     background: isDarkMode 
@@ -27,7 +27,7 @@ function App() {
   };
 
   const handleLogout = () => {
-    signOut();
+    void signOut();
     setActiveTab('employees');
   };
 
@@ -59,14 +59,14 @@ function App() {
     );
   }
 
+  if (!isSignedIn) {
+    return isDemoMode
+      ? <LocalDemoLogin onSignIn={signIn} />
+      : <ClerkLoginPage />;
+  }
+
   return (
-    <>
-      <SignedOut>
-        <ClerkLoginPage />
-      </SignedOut>
-      
-      <SignedIn>
-        <div className={`min-h-screen ${themeClasses.background} transition-colors duration-300`}>
+    <div className={`min-h-screen ${themeClasses.background} transition-colors duration-300`}>
           {/* Professional subtle pattern overlay */}
           <div className="fixed inset-0 pointer-events-none">
             <div className={`absolute inset-0 ${isDarkMode ? 'bg-slate-800/20' : 'bg-white/40'}`} 
@@ -99,7 +99,9 @@ function App() {
                       Employee Dashboard
                     </h1>
                     <p className={`${themeClasses.textSecondary} text-sm mt-1`}>
-                      Advanced Employee Management with ML Analytics
+                      {isDemoMode
+                        ? 'Local demo mode · browser-only authentication'
+                        : 'Advanced Employee Management with ML Analytics'}
                     </p>
                   </div>
                   <motion.div
@@ -179,9 +181,7 @@ function App() {
 
           {/* Chat Widget */}
           <ChatWidget />
-        </div>
-      </SignedIn>
-    </>
+    </div>
   );
 }
 

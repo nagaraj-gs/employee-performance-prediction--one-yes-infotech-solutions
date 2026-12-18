@@ -3,7 +3,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 
 interface ChartProps {
   type: 'line' | 'bar' | 'pie';
-  data: any[];
+  data: Array<Record<string, string | number | null>>;
   dataKey?: string;
   xAxisKey?: string;
   color?: string;
@@ -22,7 +22,7 @@ export const Chart: React.FC<ChartProps> = ({
   height = 300,
   animate = true
 }) => {
-  const renderChart = () => {
+  const renderChart = (): React.ReactElement => {
     switch (type) {
       case 'line':
         return (
@@ -92,7 +92,7 @@ export const Chart: React.FC<ChartProps> = ({
               dataKey={dataKey}
               animationDuration={animate ? 1000 : 0}
             >
-              {data.map((entry, index) => (
+              {data.map((_, index) => (
                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
               ))}
             </Pie>
@@ -107,7 +107,7 @@ export const Chart: React.FC<ChartProps> = ({
           </PieChart>
         );
       default:
-        return null;
+        return <></>;
     }
   };
 

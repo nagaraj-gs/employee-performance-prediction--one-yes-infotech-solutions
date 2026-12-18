@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Chart } from './Chart';
 import { motion } from 'framer-motion';
-import { BarChart3, TrendingUp, Brain } from 'lucide-react';
+import { BarChart3, TrendingUp, Brain, Play } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 
 const predictionData = [

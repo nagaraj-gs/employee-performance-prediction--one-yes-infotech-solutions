@@ -160,14 +160,14 @@ export const UPIPaymentModal: React.FC<UPIPaymentModalProps> = ({
 
           {/* Payment Method Tabs */}
           <div className="flex space-x-2 mb-6">
-            {[
+            {([
               { id: 'qr', label: 'QR Code', icon: QrCode },
               { id: 'upi', label: 'UPI Apps', icon: Smartphone },
               { id: 'manual', label: 'Manual', icon: CreditCard }
-            ].map(({ id, label, icon: Icon }) => (
+            ] as const).map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
-                onClick={() => setSelectedMethod(id as any)}
+                onClick={() => setSelectedMethod(id)}
                 className={`flex-1 flex items-center justify-center space-x-2 py-2 px-3 rounded-lg font-medium transition-all ${
                   selectedMethod === id
                     ? 'bg-blue-500 text-white'

@@ -12,6 +12,8 @@ interface Notification {
   read: boolean;
 }
 
+const simulatedNotificationTypes = ['info', 'success', 'warning'] as const;
+
 export const NotificationCenter: React.FC = () => {
   const { isDarkMode } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
@@ -105,7 +107,7 @@ export const NotificationCenter: React.FC = () => {
       if (Math.random() > 0.7) {
         const newNotification: Notification = {
           id: Date.now().toString(),
-          type: ['info', 'success', 'warning'][Math.floor(Math.random() * 3)] as any,
+          type: simulatedNotificationTypes[Math.floor(Math.random() * simulatedNotificationTypes.length)],
           title: 'System Update',
           message: 'A new system update is available.',
           timestamp: new Date(),

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { useUser } from '@clerk/clerk-react';
-import { CreditCard, Smartphone, DollarSign, CheckCircle, Crown, Zap, Users, Shield } from 'lucide-react';
+import { CreditCard, CheckCircle, Crown, Zap, Users, Shield, type LucideIcon } from 'lucide-react';
 import { UPIPaymentModal } from './UPIPaymentModal';
 import { useTheme } from '../contexts/ThemeContext';
+import { useDashboardAuth } from '../contexts/AuthContext';
 import toast from 'react-hot-toast';
 
 interface PaymentPlan {
@@ -14,7 +14,7 @@ interface PaymentPlan {
   features: string[];
   popular?: boolean;
   recommended?: boolean;
-  icon: React.ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>;
+  icon: LucideIcon;
   color: string;
   description: string;
 }
@@ -103,7 +103,7 @@ const paymentMethods = [
 
 export const EnhancedPaymentIntegration: React.FC = () => {
   const { isDarkMode } = useTheme();
-  const { user, isLoaded } = useUser();
+  const { user, isLoaded } = useDashboardAuth();
   const [showUPIModal, setShowUPIModal] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<PaymentPlan | null>(null);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');

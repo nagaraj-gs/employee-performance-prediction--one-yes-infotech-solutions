@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageSquare, Star, Send, Filter, Calendar, User, TrendingUp, Award, BarChart3, PieChart } from 'lucide-react';
-import { useUser } from '@clerk/clerk-react';
+import { MessageSquare, Star, Send, Filter, User, TrendingUp, Award } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
+import { useDashboardAuth } from '../contexts/AuthContext';
+import { useEmployees } from '../hooks/useEmployees';
 import { Chart } from './Chart';
 import toast from 'react-hot-toast';
 
@@ -24,6 +25,8 @@ interface FeedbackFormData {
   rating: number;
   comment: string;
 }
+
+const feedbackTypes = ['performance', 'behavior', 'goal', 'general'] as const;
 
 const initialFeedback: Feedback[] = [
   {
@@ -61,15 +64,10 @@ const initialFeedback: Feedback[] = [
   }
 ];
 
-const employees = [
-  { id: 1, name: 'John Smith' },
-  { id: 2, name: 'Sarah Johnson' },
-  { id: 3, name: 'Mike Chen' }
-];
-
 export const EmployeeFeedback: React.FC = () => {
   const { isDarkMode } = useTheme();
-  const { user } = useUser();
+  const { user } = useDashboardAuth();
+  const { employees } = useEmployees();
   const [feedback, setFeedback] = useState<Feedback[]>(initialFeedback);
   const [showAddForm, setShowAddForm] = useState(false);
   const [filterType, setFilterType] = useState<string>('all');
@@ -385,7 +383,10 @@ export const EmployeeFeedback: React.FC = () => {
                   </label>
                   <select
                     value={formData.type}
-                    onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
+                    onChange={(e) => {
+                      const type = feedbackTypes.find(option => option === e.target.value);
+                      if (type) setFormData({ ...formData, type });
+                    }}
                     className={`w-full px-3 py-2 ${themeClasses.input} border rounded-lg focus:outline-none focus:border-blue-500`}
                   >
                     <option value="performance">Performance</option>

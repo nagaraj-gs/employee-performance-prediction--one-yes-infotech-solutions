@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FileText, Download, Calendar, TrendingUp, Users, Award, BarChart3 } from 'lucide-react';
+import { FileText, Download, Calendar, TrendingUp, Award, BarChart3 } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { Chart } from './Chart';
 import toast from 'react-hot-toast';
@@ -105,7 +105,7 @@ export const EmployeeReports: React.FC = () => {
     { id: 'performance', label: 'Performance', icon: TrendingUp },
     { id: 'attendance', label: 'Attendance', icon: Calendar },
     { id: 'goals', label: 'Goals', icon: Award }
-  ];
+  ] as const;
 
   const calculateAverages = () => {
     const avgPerformance = reportData.reduce((sum, emp) => sum + emp.performance, 0) / reportData.length;
@@ -176,7 +176,10 @@ export const EmployeeReports: React.FC = () => {
             <label className={`block text-sm font-medium ${themeClasses.text} mb-2`}>Report Type</label>
             <select
               value={selectedReport}
-              onChange={(e) => setSelectedReport(e.target.value as any)}
+              onChange={(e) => {
+                const report = reportTabs.find(tab => tab.id === e.target.value);
+                if (report) setSelectedReport(report.id);
+              }}
               className={`w-full px-3 py-2 ${themeClasses.input} border rounded-lg focus:outline-none focus:border-blue-500`}
             >
               <option value="overview">Overview</option>
@@ -198,7 +201,7 @@ export const EmployeeReports: React.FC = () => {
                 key={tab.id}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => setSelectedReport(tab.id as any)}
+                onClick={() => setSelectedReport(tab.id)}
                 className={`flex items-center space-x-2 px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
                   selectedReport === tab.id
                     ? 'bg-blue-500 text-white shadow-lg'
